@@ -1,0 +1,36 @@
+ {% extends 'base.html' %}
+ {% block content %}
+
+    <div class="container mt-5">
+        <h2>List of Employees</h2>
+    </br>
+        <table class="table table-light table-bordered text-center align-middl">
+            <thead>
+                <tr>
+                <th scope="col">S No.</th>
+                <th scope="col">Employee Name</th>
+                <th scope="col">Department</th>
+                <th scope="col">Age</th>
+                <th scope="col">City</th>
+                <th scope="col">Salary</th>
+                <th scope="col">Email</th>
+                </tr>
+            </thead>
+            {% for emp in employee %}
+                <tbody>
+                    <tr>
+                    <th scope="row">{{forloop.counter}}</th>
+                    <td>{{emp.name}}</td>
+                    <td>{{emp.department.name}}</td>
+                    <td>{{emp.age}}</td>
+                    <td>{{emp.city}}</td>
+                    <td>{{emp.salary}}</td>
+                    <td>{{emp.email}}</td>
+                    </tr>
+                    
+                </tbody>
+             {% endfor %}
+        </table>
+    </div>
+
+{% endblock %}

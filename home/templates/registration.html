@@ -1,0 +1,42 @@
+ {% extends 'base.html' %}
+ {% block content %}
+    
+    <div class="container col-6 mt-5">
+        <div class="registration-form">
+            <h1 style="color:green">User Registration</h1>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{message.tags}}" role="alert">{{ message }}</div> 
+                    {% endfor %}  
+                {% endif %}
+
+                <form method="post" action="{% url 'registration' %}">
+                    {% csrf_token %}
+                    <div class="form-group mt-2">
+                        <label for="username">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="form-group mt-2">
+                        <label for="firstname">First Name</label>
+                        <input type="text" class="form-control" id="firstname" name="first_name" required>
+                    </div>
+                    <div class="form-group mt-2">
+                        <label for="lastname">Last Name</label>
+                        <input type="text" class="form-control" id="lastname" name="last_name" required>
+                    </div>
+                    <div class="form-group mt-2">
+                        <label for="email">Email</label>
+                        <input type="text" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="form-group mt-2">
+                        <label for="password">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <a href="{% url 'login' %}">Already have an account? Login here !</a><br>
+                    <button type="submit" class="btn btn-success mt-4">Register</button>
+                </form>
+        </div>
+    </div>
+
+ {% endblock %}

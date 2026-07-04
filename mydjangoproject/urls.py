@@ -15,17 +15,28 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path,include
 from home.views import *
-from vege.views import *
+from django.conf import settings
+
 
 urlpatterns = [
-    path('', home, name="home"),
-    path('about/', about, name="about"),
-    path('contact/', contact, name="contact"),
-    path('recipe/', recipes, name="recipe"),
-    path('delete_recipes/<id>/', delete_recipes, name='delete_recipes'),
-    path('update_recipes/<id>/', update_recipes, name='update_recipes'),
-    path('success_page/', success_page, name="success_page"),
     path('admin/', admin.site.urls),
-]
+    path('', home, name='home'),
+    path('index/', index, name='index'),
+    path('todo/', todo, name='todo'),
+    path('delete_task/<int:task_id>/', delete_task, name='delete_task'),
+    path('update_task/<int:task_id>/', update_task, name='update_task'),
+    path('create_todo/', create_todo, name='create-todo'),
+    path('seed_fake_data/', seed_fake_data, name='seed_fake_data'),
+    path('employee_list/', employee_list, name='employee_list'),
+    path('registration/', registration, name='registration'),
+    path('login/', login_view, name='login'),
+    path('dashboard/', dashboard, name='dashboard'),
+    path('logout/', logout_view, name='logout')
+] 
+
+if settings.DEBUG:
+    urlpatterns += [
+        path("__debug__/", include("debug_toolbar.urls")),
+    ]

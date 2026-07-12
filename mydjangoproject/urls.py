@@ -33,7 +33,8 @@ urlpatterns = [
     path('registration/', registration, name='registration'),
     path('login/', login_view, name='login'),
     path('dashboard/', dashboard, name='dashboard'),
-    path('logout/', logout_view, name='logout')
+    path('logout/', logout_view, name='logout'),
+    path('api/', include('api.urls'))
 ] 
 
 if settings.DEBUG:

@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from home.models import *
 from faker import Faker
 import random
@@ -8,6 +8,9 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from home.serializer import DepartmentSerializer, EmployeeSerializer
 
 # Create your views here.
 def home(request):
@@ -131,3 +134,68 @@ def logout_view(request):
     logout(request)
     messages.success(request, "Logged out Successfully !")
     return redirect('login')
+
+@api_view(['GET', 'POST', 'PUT', 'DELETE'])
+def example_api(request):
+    if request.method == 'GET':
+        payload = {
+            "method" : "POST",
+            "message" : "This is GET API response",
+            "status" : 200,
+            "bool" : True,
+            "nba" : ['James', 'Jordon', 'kobe', 'Giannis', 'Curry']
+        }
+        return Response(payload)
+
+    if request.method == 'POST':
+        data = request.data
+        payload = {
+            "method" : "POST",
+            "message" : "This is GET API response",
+            "status" : 200,
+            "payload" : data
+        }
+        return Response(payload)
+    
+    if request.method == 'PUT':
+        data = request.data
+        payload = {
+            "method" : "POST",
+            "message" : "This is GET API response",
+            "status" : 200,
+            "payload" : data
+        }
+        return Response(payload)
+    
+    if request.method == 'DELETE':
+        data = request.data
+        payload = {
+            "method" : "POST",
+            "message" : "This is GET API response",
+            "status" : 200,
+            "payload" : data
+        }
+        return Response(payload)
+
+@api_view(['GET', 'POST'])
+def department_api(request):
+    if request.method == 'GET':
+        department = Department.objects.all()
+        serializer = DepartmentSerializer(department, many=True)
+        return Response({'departments' : serializer.data})
+    
+    if request.method == 'POST':
+        data = request.data
+        serializer = DepartmentSerializer(data=data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message' : 'Department created successfully', 'payload' : data})
+        return Response({'message' : 'Department created successfully', 'payload' : data})
+    
+    return Response({'message' : 'Invalid request method', 'status' : 400})
+
+@api_view(['GET'])
+def employee_api(request):
+    employees = Employee.objects.all()
+    serializer= EmployeeSerializer(employees, many=True)
+    return Response({'employees' : serializer.data})

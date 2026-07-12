@@ -35,6 +35,10 @@ class Company(BaseModel):
     name = models.CharField(max_length=100)
     address = models.TextField()
 
+    class Meta:
+        verbose_name = "Company"
+        verbose_name_plural = "Companies"
+
     def __str__(self):
         return f"company : {self.name} | address : {self.address}"
 
@@ -54,7 +58,7 @@ class Employee(models.Model):
     city = models.CharField(max_length=100)
     joining_date = models.DateField()
     is_active = models.BooleanField(default=True)
-    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True)
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, related_name="employees")
 
     def __str__(self):
         return f"Employee : {self.name} | Department :{self.department.name}"

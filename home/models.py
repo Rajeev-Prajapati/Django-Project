@@ -45,6 +45,7 @@ class Company(BaseModel):
 
 class Department(BaseModel):
     name = models.CharField(max_length=100)
+    tags = models.CharField(max_length=100, null=True, blank=True)
 
     def __str__(self):
         return f"Department : {self.name}"
@@ -73,3 +74,11 @@ class User(BaseModel):
 
     def __str__(self):
         return f"User : {self.username}"
+
+
+class Skills(BaseModel):
+    name = models.CharField(max_length=100)
+    description = models.TextField()
+
+    def __str__(self):
+        return f"Skill : {self.name}, Description : {self.description}"

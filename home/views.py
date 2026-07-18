@@ -10,7 +10,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from home.serializer import DepartmentSerializer, EmployeeSerializer
+from home.serializer import DepartmentSerializer, EmployeeSerializer, SkillsSerializer
 
 # Create your views here.
 def home(request):
@@ -177,12 +177,13 @@ def example_api(request):
         }
         return Response(payload)
 
-@api_view(['GET', 'POST'])
+@api_view(['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
 def department_api(request):
     if request.method == 'GET':
         department = Department.objects.all()
         serializer = DepartmentSerializer(department, many=True)
         return Response({'departments' : serializer.data})
+    
     
     if request.method == 'POST':
         data = request.data
@@ -190,12 +191,122 @@ def department_api(request):
         if serializer.is_valid():
             serializer.save()
             return Response({'message' : 'Department created successfully', 'payload' : data})
-        return Response({'message' : 'Department created successfully', 'payload' : data})
+        return Response({'message' : 'Invalid data', 'errors' : serializer.errors, 'status' : 400})
+
+    
+    if request.method == 'PUT':
+        data = request.data
+        if data.get('id') is None:
+            return Response({'message' : 'Department ID is required for update', 'status' : 400})
+        
+        department_obj = Department.objects.filter(id=data.get('id')).first()
+        if not department_obj:
+            return Response({'message' : 'Department not found', 'status' : 404})
+        
+        serializer = DepartmentSerializer(department_obj, data=data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message' : 'Department updated successfully', 'payload' : data})
+        return Response({'message' : 'Invalid data', 'errors' : serializer.errors, 'status' : 400})
+
+
+    if request.method == 'DELETE':
+        data = request.data
+        if data.get('id') is None:
+            return Response({'message' : 'Department ID is required for delete', 'status' : 400})
+        
+        department_obj = Department.objects.filter(id=data.get('id')).first()
+        if not department_obj:
+            return Response({'message' : 'Department not found', 'status' : 404})
+        
+        department_obj.delete()
+        return Response({'message' : 'Department deleted successfully', 'payload' : data})
+    
+    if request.method == 'PATCH':
+        data = request.data
+        if data.get('id') is None:
+            return Response({'message' : 'Department ID is required for update', 'status' : 400})
+        
+        department_obj = Department.objects.filter(id=data.get('id')).first()
+        if not department_obj:
+            return Response({'message' : 'Department not found', 'status' : 404})
+        
+        serializer = DepartmentSerializer(department_obj, data=data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message' : 'Department updated successfully', 'payload' : data})
+        return Response({'message' : 'Invalid data', 'errors' : serializer.errors, 'status' : 400})
+
     
     return Response({'message' : 'Invalid request method', 'status' : 400})
 
 @api_view(['GET'])
 def employee_api(request):
     employees = Employee.objects.all()
+    # Coverts employee objects into JSON format using the EmployeeSerializer
     serializer= EmployeeSerializer(employees, many=True)
     return Response({'employees' : serializer.data})
+
+
+## Skill api view created to handle GET, POST, PUT, PATCH and DELETE requests for Skills model. 
+@api_view(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])
+def skills_api(request):
+    if request.method ==  'GET':
+        skills = Skills.objects.all()
+        serializer = SkillsSerializer(skills, many=True)
+        return Response({'skills' : serializer.data})
+    
+    if request.method == 'POST':
+        data = request.data
+       
+        serializer = SkillsSerializer(data=data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message' : 'Skill created successfully', 'payload' : data, 'status' : 201})
+        return Response({'message' : 'Invalid data', 'errors' : serializer.errors, 'status' : 400})
+    
+    if request.method == 'PUT':
+        data = request.data
+        
+        if data.get('id') is None:
+            return Response({'message' : 'Skill ID is required for update', 'status' : 400})
+        
+        skill_obj = Skills.objects.filter(id=data.get('id')).first()
+        if not skill_obj:
+            return Response({'message' : 'Skill not found', 'status' : 404})
+        
+        serializer = SkillsSerializer(skill_obj, data=data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message' : 'Skill updated successfully', 'payload' : data})
+        return Response({'message' : 'Invalid data', 'errors' : serializer.errors, 'status' : 400})
+    
+    if request.method == 'PATCH':
+        data = request.data
+        print(data)
+        if data.get('id') is None:
+            return Response({'message' : 'Skill ID is required for update', 'status' : 400})
+        
+        skill_obj = Skills.objects.filter(id=data.get('id')).first()
+        if not skill_obj:
+            return Response({'message' : 'Skill not found', 'status' : 404})
+        
+        serializer = SkillsSerializer(skill_obj, data=data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message' : 'Skill updated successfully', 'payload' : data})
+        return Response({'message' : 'Invalid data', 'errors' : serializer.errors, 'status' : 400})
+
+    if request.method == 'DELETE':
+        data = request.data
+        if data.get('id') is None:
+            return Response({'message' : 'Skill ID is required for delete', 'status' : 400})
+        
+        skill_obj = Skills.objects.filter(id=data.get('id')).first()
+        if not skill_obj:
+            return Response({'message' : 'Skill not found', 'status' : 404})
+        
+        skill_obj.delete()
+        return Response({'message' : 'Skill deleted successfully', 'payload' : data})
+    
+    return Response({'message' : 'Invalid request method', 'status' : 400})

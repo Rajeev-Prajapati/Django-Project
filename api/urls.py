@@ -16,10 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path,include
-from home.views import (example_api, department_api, employee_api)
+from home.views import (example_api, department_api, employee_api, skills_api)
 
 urlpatterns = [
-    path('example_api/', example_api, name='example_api'),
+    path('example/', example_api, name='example_api'),
     path('department/', department_api, name="department_api"),
     path('employee/', employee_api, name="employee_api"),
+    path('skills/', skills_api, name="skills_api")
 ]

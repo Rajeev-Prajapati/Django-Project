@@ -10,7 +10,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from home.serializer import DepartmentSerializer, EmployeeSerializer, SkillsSerializer
+from home.serializer import DepartmentSerializer, EmployeeSerializer, SkillsSerializer, CreateEmployeeSerializer
 
 # Create your views here.
 def home(request):
@@ -20,7 +20,7 @@ def home(request):
 def index(request):
     return render(request, 'index.html')
 
-
+### Todo- Task Manager views
 def todo(request):
     context = {
         'tasks' : TaskManager.objects.all()
@@ -48,7 +48,7 @@ def update_task(request, task_id):
         task.task_name = task_name
         task.save()
     return redirect('todo')
-
+### Todo- Task Manager views
 
 def seed_fake_data(request):
     fake = Faker()
@@ -242,7 +242,7 @@ def department_api(request):
 
 @api_view(['GET'])
 def employee_api(request):
-    employees = Employee.objects.all()
+    employees = Employee.objects.filter(is_active=True)
     # Coverts employee objects into JSON format using the EmployeeSerializer
     serializer= EmployeeSerializer(employees, many=True)
     return Response({'employees' : serializer.data})
@@ -308,5 +308,17 @@ def skills_api(request):
         
         skill_obj.delete()
         return Response({'message' : 'Skill deleted successfully', 'payload' : data})
+    
+    return Response({'message' : 'Invalid request method', 'status' : 400})
+
+
+def create_employee_api(request):
+    if request.method == 'POST':
+        data = request.data
+        serializer = CreateEmployeeSerializer(data=data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message' : 'Employee created successfully', 'payload' : data, 'status' : 201})
+        return Response({'message' : 'Invalid data', 'errors' : serializer.errors, 'status' : 400})
     
     return Response({'message' : 'Invalid request method', 'status' : 400})
